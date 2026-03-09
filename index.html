@@ -1,0 +1,1768 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LuxeLocks — Premium Hair Studio</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              rose: "#f2a7c3",
+              blush: "#f9d4e4",
+              mauve: "#c8748a",
+              champagne: "#f7e8d4",
+              gold: "#c9a96e",
+              petal: "#fde8f5",
+              deep: "#1a0a10",
+              soft: "#fdf6f9",
+              wine: "#6b2a42",
+            },
+            fontFamily: {
+              display: ["Cormorant Garamond", "serif"],
+              body: ["Jost", "sans-serif"],
+            },
+            keyframes: {
+              "fade-up": {
+                "0%": { opacity: "0", transform: "translateY(32px)" },
+                "100%": { opacity: "1", transform: "translateY(0)" },
+              },
+              "petal-fall": {
+                "0%": {
+                  transform: "translateY(0) rotate(0deg)",
+                  opacity: "0.18",
+                },
+                "100%": {
+                  transform: "translateY(-130px) rotate(360deg)",
+                  opacity: "0",
+                },
+              },
+              "scroll-bob": {
+                "0%,100%": {
+                  transform: "translateX(-50%) translateY(0)",
+                  opacity: "1",
+                },
+                "50%": {
+                  transform: "translateX(-50%) translateY(8px)",
+                  opacity: "0.3",
+                },
+              },
+              "slide-up": {
+                "0%": { opacity: "0", transform: "translateY(40px)" },
+                "100%": { opacity: "1", transform: "translateY(0)" },
+              },
+              "modal-in": {
+                "0%": {
+                  opacity: "0",
+                  transform: "scale(0.96) translateY(16px)",
+                },
+                "100%": { opacity: "1", transform: "scale(1) translateY(0)" },
+              },
+              "toast-in": {
+                "0%": { opacity: "0", transform: "translateX(110%)" },
+                "100%": { opacity: "1", transform: "translateX(0)" },
+              },
+              "toast-out": {
+                "0%": { opacity: "1", transform: "translateX(0)" },
+                "100%": { opacity: "0", transform: "translateX(110%)" },
+              },
+              "pulse-wa": {
+                "0%,100%": { boxShadow: "0 0 0 0 rgba(37,211,102,0.5)" },
+                "50%": { boxShadow: "0 0 0 12px rgba(37,211,102,0)" },
+              },
+            },
+            animation: {
+              "fade-up": "fade-up 0.7s ease forwards",
+              "petal-fall": "petal-fall 6s linear infinite",
+              "scroll-bob": "scroll-bob 1.6s ease infinite",
+              "slide-up":
+                "slide-up 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards",
+              "modal-in":
+                "modal-in 0.4s cubic-bezier(0.34,1.56,0.64,1) forwards",
+              "toast-in": "toast-in 0.4s ease forwards",
+              "toast-out": "toast-out 0.4s ease forwards",
+              "pulse-wa": "pulse-wa 2s ease infinite",
+            },
+            boxShadow: {
+              "rose-sm": "0 4px 16px rgba(200,116,138,0.18)",
+              "rose-md": "0 8px 28px rgba(200,116,138,0.28)",
+              "rose-lg": "0 16px 48px rgba(200,116,138,0.32)",
+              "gold-md": "0 8px 28px rgba(201,169,110,0.32)",
+            },
+          },
+        },
+      };
+    </script>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        font-family: "Jost", sans-serif;
+        cursor: none;
+        overflow-x: hidden;
+      }
+      #cursor,
+      #cursor-ring {
+        pointer-events: none;
+        mix-blend-mode: multiply;
+      }
+      .hero-state {
+        transition: opacity 0.9s ease;
+      }
+      .blob1 {
+        background: radial-gradient(
+          ellipse 80% 60% at 70% 50%,
+          rgba(242, 167, 195, 0.38) 0%,
+          transparent 70%
+        );
+      }
+      .blob2 {
+        background: radial-gradient(
+          ellipse 60% 60% at 30% 50%,
+          rgba(249, 212, 228, 0.1) 0%,
+          transparent 70%
+        );
+      }
+      .blob3 {
+        background: radial-gradient(
+          ellipse 70% 70% at 60% 40%,
+          rgba(201, 169, 110, 0.22) 0%,
+          transparent 70%
+        );
+      }
+      .reveal {
+        opacity: 0;
+        transform: translateY(32px);
+        transition:
+          opacity 0.7s ease,
+          transform 0.7s ease;
+      }
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .delay-100 {
+        transition-delay: 0.1s;
+      }
+      .delay-200 {
+        transition-delay: 0.2s;
+      }
+      .delay-300 {
+        transition-delay: 0.3s;
+      }
+      .delay-400 {
+        transition-delay: 0.4s;
+      }
+      .cta-swap {
+        transition:
+          opacity 0.35s ease,
+          transform 0.35s ease;
+      }
+      .scroll-mouse::before {
+        content: "";
+        position: absolute;
+        top: 6px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 3px;
+        height: 8px;
+        border-radius: 2px;
+        background: #f2a7c3;
+        animation: scroll-bob 1.6s ease infinite;
+      }
+      .img-zoom {
+        overflow: hidden;
+      }
+      .img-zoom img {
+        transition: transform 0.6s ease;
+      }
+      .img-zoom:hover img {
+        transform: scale(1.06);
+      }
+      #hero-canvas {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 2;
+      }
+      .petal {
+        border-radius: 50% 0;
+        animation: petal-fall linear infinite;
+        pointer-events: none;
+      }
+      input,
+      select,
+      textarea {
+        -webkit-appearance: none;
+        appearance: none;
+        outline: none;
+        font-family: "Jost", sans-serif;
+      }
+      select option {
+        background: #2a1020;
+        color: white;
+      }
+
+      /* ── Calendar ── */
+      .cal-day {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        cursor: none;
+        transition: all 0.2s;
+      }
+      .cal-day.available:hover {
+        background: rgba(242, 167, 195, 0.25);
+        color: #c8748a;
+      }
+      .cal-day.selected {
+        background: linear-gradient(135deg, #f2a7c3, #c8748a);
+        color: white;
+      }
+      .cal-day.today {
+        border: 1.5px solid #c8748a;
+        color: #c8748a;
+        font-weight: 600;
+      }
+      .cal-day.past,
+      .cal-day.blocked {
+        opacity: 0.28;
+        cursor: not-allowed;
+        pointer-events: none;
+      }
+      .cal-day.empty {
+        pointer-events: none;
+      }
+
+      /* ── Time slot ── */
+      .time-slot {
+        padding: 0.5rem 1rem;
+        border-radius: 10px;
+        font-size: 0.78rem;
+        font-weight: 500;
+        cursor: none;
+        transition: all 0.2s;
+        border: 1px solid rgba(242, 167, 195, 0.2);
+        color: rgba(249, 212, 228, 0.75);
+      }
+      .time-slot:hover {
+        border-color: rgba(242, 167, 195, 0.5);
+        color: #f9d4e4;
+        background: rgba(242, 167, 195, 0.08);
+      }
+      .time-slot.selected {
+        background: linear-gradient(135deg, #f2a7c3, #c8748a);
+        color: white;
+        border-color: transparent;
+      }
+      .time-slot.booked {
+        opacity: 0.25;
+        cursor: not-allowed;
+        pointer-events: none;
+        text-decoration: line-through;
+      }
+
+      /* ── Modal ── */
+      .modal-overlay {
+        backdrop-filter: blur(6px);
+      }
+
+      /* ── Step indicator ── */
+      .step-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        transition: all 0.3s;
+      }
+
+      @media (hover: none) {
+        #cursor,
+        #cursor-ring {
+          display: none !important;
+        }
+        body {
+          cursor: auto !important;
+        }
+        .cal-day,
+        .time-slot,
+        .btn-primary,
+        .btn-outline {
+          cursor: auto !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body class="bg-soft text-deep antialiased">
+    <!-- ═══════════ TOAST NOTIFICATIONS ═══════════ -->
+    <div
+      id="toast-container"
+      class="fixed top-5 right-5 z-[9999] flex flex-col gap-3 pointer-events-none"
+    ></div>
+
+    <!-- ═══════════ CUSTOM CURSOR ═══════════ -->
+    <div
+      id="cursor"
+      class="fixed w-2.5 h-2.5 bg-mauve rounded-full z-[9990] -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+    ></div>
+    <div
+      id="cursor-ring"
+      class="fixed w-9 h-9 border border-rose rounded-full z-[9989] -translate-x-1/2 -translate-y-1/2 pointer-events-none transition-all duration-100"
+    ></div>
+
+    <!-- WHATSAPP FLOATING BUTTON -->
+    <a
+      href="https://wa.me/2348026588119?text=Hi%20LuxeLocks!%20I'd%20like%20to%20book%20an%20appointment."
+      target="_blank"
+      rel="noopener"
+      id="wa-btn"
+      class="fixed bottom-7 right-7 z-[500] w-14 h-14 rounded-full flex items-center justify-center shadow-lg transition-transform duration-300 hover:scale-110"
+      style="background: #25d366; animation: pulse-wa 2s ease infinite"
+      title="Chat on WhatsApp"
+    >
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="white">
+        <path
+          d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"
+        />
+        <path
+          d="M12 0C5.373 0 0 5.373 0 12c0 2.136.564 4.14 1.542 5.877L.054 23.25a.75.75 0 00.916.916l5.373-1.488A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.91 0-3.7-.505-5.25-1.385l-.375-.213-3.887 1.077 1.077-3.887-.213-.375A9.964 9.964 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"
+        />
+      </svg>
+      <!-- Tooltip -->
+      <span
+        class="absolute right-16 bg-deep text-white text-[0.72rem] font-medium px-3 py-1.5 rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-200 shadow-md"
+      >
+        Chat with us
+      </span>
+    </a>
+    <!-- WhatsApp tooltip on hover -->
+    <style>
+      #wa-btn:hover::after {
+        content: "Chat with us";
+        position: absolute;
+        right: calc(100% + 12px);
+        top: 50%;
+        transform: translateY(-50%);
+        background: #1a0a10;
+        color: white;
+        font-size: 0.7rem;
+        font-weight: 500;
+        padding: 0.35rem 0.8rem;
+        border-radius: 8px;
+        white-space: nowrap;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      }
+    </style>
+
+    <!-- BOOKING MODAL -->
+    <div
+      id="booking-modal"
+      class="modal-overlay fixed inset-0 z-[800] hidden items-center justify-center p-4"
+      style="background: rgba(26, 10, 16, 0.7)"
+    >
+      <div
+        class="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-[2rem] animate-modal-in"
+        style="background: #1a0a10; border: 1px solid rgba(242, 167, 195, 0.15)"
+      >
+        <!-- Close -->
+        <button
+          onclick="closeBooking()"
+          class="absolute top-5 right-5 w-9 h-9 rounded-full flex items-center justify-center text-rose/60 hover:text-rose hover:bg-rose/10 transition-all duration-200 z-10 cursor-none"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+
+        <div class="p-7 md:p-10">
+          <!-- Header -->
+          <div class="mb-8">
+            <p
+              class="text-[0.65rem] font-semibold tracking-[0.26em] uppercase text-rose mb-1"
+            >
+              LuxeLocks Studio
+            </p>
+            <h2
+              class="font-display text-[2rem] font-light"
+              style="color: #fff0f5"
+            >
+              Book Your Appointment
+            </h2>
+            <!-- Step dots -->
+            <div class="flex items-center gap-2 mt-4">
+              <div id="dot1" class="step-dot bg-mauve"></div>
+              <div id="dot2" class="step-dot bg-white/20"></div>
+              <div id="dot3" class="step-dot bg-white/20"></div>
+              <span
+                id="step-label"
+                class="ml-2 text-[0.72rem] tracking-[0.1em] uppercase"
+                style="color: rgba(249, 212, 228, 0.5)"
+                >Select Service</span
+              >
+            </div>
+          </div>
+
+          <!-- STEP 1: Service -->
+          <div id="step1" class="booking-step">
+            <p
+              class="text-[0.75rem] font-semibold tracking-[0.16em] uppercase mb-4"
+              style="color: rgba(249, 212, 228, 0.55)"
+            >
+              Choose a Service
+            </p>
+            <div
+              class="grid grid-cols-1 sm:grid-cols-2 gap-3"
+              id="service-grid"
+            >
+              <!-- Filled by JS -->
+            </div>
+          </div>
+
+          <!-- STEP 2: Date & Time -->
+          <div id="step2" class="booking-step hidden">
+            <div class="flex flex-col md:flex-row gap-8">
+              <!-- Calendar -->
+              <div class="flex-1">
+                <p
+                  class="text-[0.75rem] font-semibold tracking-[0.16em] uppercase mb-4"
+                  style="color: rgba(249, 212, 228, 0.55)"
+                >
+                  Pick a Date
+                </p>
+                <div
+                  class="rounded-2xl p-4"
+                  style="
+                    background: rgba(255, 255, 255, 0.04);
+                    border: 1px solid rgba(242, 167, 195, 0.1);
+                  "
+                >
+                  <!-- Cal nav -->
+                  <div class="flex items-center justify-between mb-4">
+                    <button
+                      onclick="prevMonth()"
+                      class="w-8 h-8 rounded-full flex items-center justify-center text-rose/60 hover:text-rose hover:bg-rose/10 transition-all cursor-none"
+                    >
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      >
+                        <path d="M15 18l-6-6 6-6" />
+                      </svg>
+                    </button>
+                    <span
+                      id="cal-month"
+                      class="text-[0.85rem] font-semibold tracking-[0.1em]"
+                      style="color: #f9d4e4"
+                    ></span>
+                    <button
+                      onclick="nextMonth()"
+                      class="w-8 h-8 rounded-full flex items-center justify-center text-rose/60 hover:text-rose hover:bg-rose/10 transition-all cursor-none"
+                    >
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      >
+                        <path d="M9 18l6-6-6-6" />
+                      </svg>
+                    </button>
+                  </div>
+                  <!-- Day labels -->
+                  <div class="grid grid-cols-7 mb-2">
+                    <template id="day-labels"> </template>
+                  </div>
+                  <div
+                    id="cal-days"
+                    class="grid grid-cols-7 gap-y-1 justify-items-center"
+                  ></div>
+                </div>
+              </div>
+
+              <!-- Time slots -->
+              <div class="flex-1">
+                <p
+                  class="text-[0.75rem] font-semibold tracking-[0.16em] uppercase mb-4"
+                  style="color: rgba(249, 212, 228, 0.55)"
+                >
+                  Pick a Time
+                </p>
+                <div id="time-slots" class="grid grid-cols-2 gap-2">
+                  <p
+                    id="time-placeholder"
+                    class="col-span-2 text-[0.8rem] font-light text-center py-8"
+                    style="color: rgba(249, 212, 228, 0.35)"
+                  >
+                    ← Select a date first
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 3: Details & Confirm -->
+          <div id="step3" class="booking-step hidden">
+            <p
+              class="text-[0.75rem] font-semibold tracking-[0.16em] uppercase mb-5"
+              style="color: rgba(249, 212, 228, 0.55)"
+            >
+              Your Details
+            </p>
+
+            <!-- Booking summary -->
+            <div
+              class="rounded-xl p-4 mb-6 flex flex-wrap gap-4"
+              style="
+                background: rgba(242, 167, 195, 0.07);
+                border: 1px solid rgba(242, 167, 195, 0.12);
+              "
+            >
+              <div>
+                <p
+                  class="text-[0.62rem] tracking-[0.14em] uppercase mb-0.5"
+                  style="color: rgba(249, 212, 228, 0.4)"
+                >
+                  Service
+                </p>
+                <p
+                  id="summary-service"
+                  class="text-[0.85rem] font-medium text-rose"
+                ></p>
+              </div>
+              <div>
+                <p
+                  class="text-[0.62rem] tracking-[0.14em] uppercase mb-0.5"
+                  style="color: rgba(249, 212, 228, 0.4)"
+                >
+                  Date
+                </p>
+                <p
+                  id="summary-date"
+                  class="text-[0.85rem] font-medium"
+                  style="color: #f9d4e4"
+                ></p>
+              </div>
+              <div>
+                <p
+                  class="text-[0.62rem] tracking-[0.14em] uppercase mb-0.5"
+                  style="color: rgba(249, 212, 228, 0.4)"
+                >
+                  Time
+                </p>
+                <p
+                  id="summary-time"
+                  class="text-[0.85rem] font-medium"
+                  style="color: #f9d4e4"
+                ></p>
+              </div>
+              <div>
+                <p
+                  class="text-[0.62rem] tracking-[0.14em] uppercase mb-0.5"
+                  style="color: rgba(249, 212, 228, 0.4)"
+                >
+                  Price
+                </p>
+                <p
+                  id="summary-price"
+                  class="text-[0.85rem] font-medium text-gold"
+                ></p>
+              </div>
+            </div>
+
+            <div class="flex gap-4 mb-4 flex-col sm:flex-row">
+              <div class="flex-1">
+                <label
+                  class="block text-[0.68rem] font-semibold tracking-[0.14em] uppercase mb-1.5"
+                  style="color: rgba(249, 212, 228, 0.55)"
+                  >Full Name *</label
+                >
+                <input
+                  id="book-name"
+                  type="text"
+                  placeholder="Adaeze Okonkwo"
+                  class="w-full px-4 py-3 rounded-xl text-[0.85rem] font-light"
+                  style="
+                    background: rgba(255, 255, 255, 0.06);
+                    border: 1px solid rgba(242, 167, 195, 0.15);
+                    color: rgba(249, 212, 228, 0.9);
+                  "
+                  onfocus="this.style.borderColor = 'rgba(242,167,195,0.5)'"
+                  onblur="this.style.borderColor = 'rgba(242,167,195,0.15)'"
+                />
+              </div>
+              <div class="flex-1">
+                <label
+                  class="block text-[0.68rem] font-semibold tracking-[0.14em] uppercase mb-1.5"
+                  style="color: rgba(249, 212, 228, 0.55)"
+                  >Phone *</label
+                >
+                <input
+                  id="book-phone"
+                  type="tel"
+                  placeholder="+234 800 000 0000"
+                  class="w-full px-4 py-3 rounded-xl text-[0.85rem] font-light"
+                  style="
+                    background: rgba(255, 255, 255, 0.06);
+                    border: 1px solid rgba(242, 167, 195, 0.15);
+                    color: rgba(249, 212, 228, 0.9);
+                  "
+                  onfocus="this.style.borderColor = 'rgba(242,167,195,0.5)'"
+                  onblur="this.style.borderColor = 'rgba(242,167,195,0.15)'"
+                />
+              </div>
+            </div>
+            <div class="mb-4">
+              <label
+                class="block text-[0.68rem] font-semibold tracking-[0.14em] uppercase mb-1.5"
+                style="color: rgba(249, 212, 228, 0.55)"
+                >Email *</label
+              >
+              <input
+                id="book-email"
+                type="email"
+                placeholder="hello@email.com"
+                class="w-full px-4 py-3 rounded-xl text-[0.85rem] font-light"
+                style="
+                  background: rgba(255, 255, 255, 0.06);
+                  border: 1px solid rgba(242, 167, 195, 0.15);
+                  color: rgba(249, 212, 228, 0.9);
+                "
+                onfocus="this.style.borderColor = 'rgba(242,167,195,0.5)'"
+                onblur="this.style.borderColor = 'rgba(242,167,195,0.15)'"
+              />
+            </div>
+            <div class="mb-6">
+              <label
+                class="block text-[0.68rem] font-semibold tracking-[0.14em] uppercase mb-1.5"
+                style="color: rgba(249, 212, 228, 0.55)"
+                >Notes (optional)</label
+              >
+              <textarea
+                id="book-notes"
+                rows="2"
+                placeholder="Any hair concerns or special requests…"
+                class="w-full px-4 py-3 rounded-xl text-[0.85rem] font-light resize-none"
+                style="
+                  background: rgba(255, 255, 255, 0.06);
+                  border: 1px solid rgba(242, 167, 195, 0.15);
+                  color: rgba(249, 212, 228, 0.9);
+                "
+                onfocus="this.style.borderColor = 'rgba(242,167,195,0.5)'"
+                onblur="this.style.borderColor = 'rgba(242,167,195,0.15)'"
+              ></textarea>
+            </div>
+
+            <button
+              id="confirm-btn"
+              onclick="confirmBooking()"
+              class="w-full py-4 rounded-xl text-[0.78rem] font-semibold tracking-[0.16em] uppercase text-white transition-all duration-200 hover:-translate-y-0.5"
+              style="
+                background: linear-gradient(135deg, #f2a7c3, #c8748a);
+                box-shadow: 0 8px 28px rgba(200, 116, 138, 0.35);
+              "
+            >
+              Confirm Booking ✦
+            </button>
+          </div>
+
+          <!-- Navigation -->
+          <div class="flex items-center justify-between mt-8">
+            <button
+              id="back-btn"
+              onclick="prevStep()"
+              class="hidden text-[0.75rem] font-medium tracking-[0.1em] uppercase text-rose/60 hover:text-rose transition-colors flex items-center gap-2 cursor-none"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M19 12H5m0 0l7 7m-7-7l7-7" />
+              </svg>
+              Back
+            </button>
+            <div></div>
+            <button
+              id="next-btn"
+              onclick="nextStep()"
+              class="text-[0.75rem] font-semibold tracking-[0.1em] uppercase text-white flex items-center gap-2 px-5 py-2.5 rounded-full cursor-none transition-all hover:-translate-y-0.5"
+              style="background: linear-gradient(135deg, #f2a7c3, #c8748a)"
+            >
+              Next
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M5 12h14m0 0l-7-7m7 7l-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ NAVBAR ═══════════ -->
+    <nav
+      id="navbar"
+      class="fixed top-0 left-0 right-0 z-[100] flex items-center justify-between px-6 md:px-12 h-[70px] transition-all duration-500"
+    >
+      <div
+        class="flex items-center gap-2.5 font-display text-2xl font-semibold tracking-widest text-deep"
+      >
+        <div
+          class="w-9 h-9 rounded-full flex items-center justify-center"
+          style="background: linear-gradient(135deg, #f2a7c3, #c8748a)"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M12 2C8 2 5 5 5 9c0 3 1.5 5.5 4 7l1 5h4l1-5c2.5-1.5 4-4 4-7 0-4-3-7-7-7z"
+              fill="white"
+              opacity="0.95"
+            />
+            <path
+              d="M9 9 Q12 6 15 9"
+              stroke="white"
+              stroke-width="1.2"
+              fill="none"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+        Luxe<span class="text-mauve">Locks</span>
+      </div>
+      <div class="hidden md:flex gap-9 items-center">
+        <a
+          href="#services"
+          class="text-[0.78rem] font-medium tracking-[0.14em] uppercase text-wine hover:text-mauve transition-colors relative group"
+          >Services<span
+            class="absolute -bottom-0.5 left-0 w-0 h-px bg-mauve transition-all duration-300 group-hover:w-full"
+          ></span
+        ></a>
+        <a
+          href="#about"
+          class="text-[0.78rem] font-medium tracking-[0.14em] uppercase text-wine hover:text-mauve transition-colors relative group"
+          >About<span
+            class="absolute -bottom-0.5 left-0 w-0 h-px bg-mauve transition-all duration-300 group-hover:w-full"
+          ></span
+        ></a>
+        <a
+          href="#contact"
+          class="text-[0.78rem] font-medium tracking-[0.14em] uppercase text-wine hover:text-mauve transition-colors relative group"
+          >Contact<span
+            class="absolute -bottom-0.5 left-0 w-0 h-px bg-mauve transition-all duration-300 group-hover:w-full"
+          ></span
+        ></a>
+      </div>
+      <div class="flex items-center gap-3">
+        <button
+          onclick="openBooking()"
+          class="h-9 px-4 rounded-full flex items-center overflow-hidden cursor-none"
+          style="background: linear-gradient(135deg, #f2a7c3, #c8748a)"
+        >
+          <span
+            id="cta-display"
+            class="cta-swap text-[0.72rem] font-semibold tracking-[0.12em] uppercase text-white whitespace-nowrap"
+          ></span>
+        </button>
+        <button
+          id="hamburger"
+          onclick="toggleMenu()"
+          class="md:hidden flex flex-col gap-[5px] p-1 z-[101] cursor-none"
+        >
+          <span
+            class="block w-[22px] h-[2px] bg-mauve rounded transition-all duration-300"
+          ></span>
+          <span
+            class="block w-[22px] h-[2px] bg-mauve rounded transition-all duration-300"
+          ></span>
+          <span
+            class="block w-[22px] h-[2px] bg-mauve rounded transition-all duration-300"
+          ></span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div
+      id="mobile-menu"
+      class="fixed top-[70px] left-0 right-0 z-[99] hidden flex-col border-b border-rose/20 shadow-rose-sm"
+      style="background: rgba(253, 246, 249, 0.97); backdrop-filter: blur(16px)"
+    >
+      <a
+        href="#services"
+        onclick="toggleMenu()"
+        class="block px-8 py-4 text-[0.85rem] font-medium tracking-[0.14em] uppercase text-deep border-b border-rose/10 hover:text-mauve transition-colors"
+        >Services</a
+      >
+      <a
+        href="#about"
+        onclick="toggleMenu()"
+        class="block px-8 py-4 text-[0.85rem] font-medium tracking-[0.14em] uppercase text-deep border-b border-rose/10 hover:text-mauve transition-colors"
+        >About</a
+      >
+      <a
+        href="#contact"
+        onclick="toggleMenu()"
+        class="block px-8 py-4 text-[0.85rem] font-medium tracking-[0.14em] uppercase text-deep border-b border-rose/10 hover:text-mauve transition-colors"
+        >Contact</a
+      >
+      <button
+        onclick="
+          openBooking();
+          toggleMenu();
+        "
+        class="mx-8 my-4 py-3 rounded-full text-[0.78rem] font-semibold tracking-[0.12em] uppercase text-white cursor-none"
+        style="background: linear-gradient(135deg, #f2a7c3, #c8748a)"
+      >
+        Book a Session
+      </button>
+    </div>
+
+    <!-- ═══════════ HERO ═══════════ -->
+    <section id="hero" class="relative min-h-screen overflow-hidden">
+      <canvas id="hero-canvas"></canvas>
+      <div id="petals" class="absolute inset-0 pointer-events-none z-[1]"></div>
+
+      <!-- STATE 1 -->
+      <div
+        id="hs1"
+        class="hero-state absolute inset-0 opacity-100"
+        style="
+          background: linear-gradient(
+            135deg,
+            #fff0f6 0%,
+            #fde8f5 40%,
+            #f9d4e4 100%
+          );
+        "
+      >
+        <div class="blob1 absolute inset-0"></div>
+        <div
+          class="relative z-[3] flex flex-col-reverse md:flex-row items-center justify-between gap-10 md:gap-16 min-h-screen px-6 md:px-16 xl:px-24 pt-24 pb-16 md:pt-0 md:pb-0"
+        >
+          <div class="flex-1 max-w-xl text-center md:text-left">
+            <div
+              class="reveal flex items-center justify-center md:justify-start gap-3 mb-5"
+            >
+              <span class="w-9 h-px bg-mauve"></span>
+              <span
+                class="text-[0.68rem] font-semibold tracking-[0.28em] uppercase text-mauve"
+                >Premium Hair Studio</span
+              >
+            </div>
+            <h1
+              class="reveal delay-100 font-display text-[clamp(3rem,6vw,5.2rem)] font-light leading-[1.05] text-deep mb-6"
+            >
+              Where Hair<br />Becomes <em class="italic text-mauve">Art</em>
+            </h1>
+            <p
+              class="reveal delay-200 text-[0.95rem] font-light leading-[1.85] text-wine/80 mb-8 max-w-md mx-auto md:mx-0"
+            >
+              Luxury hair experiences crafted for the modern woman. From silk
+              blowouts to bespoke colour — your transformation starts here.
+            </p>
+            <div
+              class="reveal delay-300 flex flex-wrap gap-3 justify-center md:justify-start"
+            >
+              <button
+                onclick="openBooking()"
+                class="px-7 py-3.5 rounded-full text-[0.74rem] font-semibold tracking-[0.12em] uppercase text-white shadow-rose-md hover:-translate-y-0.5 transition-transform duration-200 cursor-none"
+                style="background: linear-gradient(135deg, #f2a7c3, #c8748a)"
+              >
+                Book a Session
+              </button>
+              <a
+                href="#services"
+                class="px-7 py-3.5 rounded-full text-[0.74rem] font-semibold tracking-[0.12em] uppercase text-mauve border border-mauve hover:-translate-y-0.5 transition-transform duration-200"
+                >Explore Services</a
+              >
+            </div>
+          </div>
+          <div
+            class="reveal delay-200 relative flex-shrink-0 w-[260px] md:w-[360px] xl:w-[400px]"
+          >
+            <div
+              class="img-zoom w-full aspect-[3/4] rounded-[10rem_10rem_5rem_5rem] shadow-rose-lg"
+            >
+              <img
+                src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=600&q=80&auto=format"
+                alt="Luxury hair styling"
+                class="w-full h-full object-cover rounded-[10rem_10rem_5rem_5rem]"
+              />
+            </div>
+            <div
+              class="absolute bottom-5 -left-5 bg-white rounded-2xl px-4 py-3 flex items-center gap-2.5 shadow-rose-md text-[0.74rem] font-medium text-deep"
+            >
+              <span
+                class="w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0"
+              ></span>
+              Available for bookings
+            </div>
+            <div
+              class="absolute top-6 -right-4 rounded-2xl px-4 py-3 text-center text-white shadow-rose-md"
+              style="background: linear-gradient(135deg, #f2a7c3, #c8748a)"
+            >
+              <strong
+                class="font-display text-3xl font-semibold block leading-none"
+                >5K+</strong
+              >
+              <span class="text-[0.62rem] tracking-[0.1em] uppercase opacity-90"
+                >Happy Clients</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATE 2 -->
+      <div
+        id="hs2"
+        class="hero-state absolute inset-0 opacity-0"
+        style="
+          background: linear-gradient(
+            160deg,
+            #1a0a10 0%,
+            #3d1528 50%,
+            #6b2a42 100%
+          );
+        "
+      >
+        <div class="blob2 absolute inset-0"></div>
+        <div
+          class="relative z-[3] flex flex-col-reverse md:flex-row items-center justify-between gap-10 md:gap-16 min-h-screen px-6 md:px-16 xl:px-24 pt-24 pb-16 md:pt-0 md:pb-0"
+        >
+          <div class="flex-1 max-w-xl text-center md:text-left">
+            <div
+              class="flex items-center justify-center md:justify-start gap-3 mb-5"
+            >
+              <span class="w-9 h-px bg-rose"></span>
+              <span
+                class="text-[0.68rem] font-semibold tracking-[0.28em] uppercase text-rose"
+                >Signature Collection</span
+              >
+            </div>
+            <h1
+              class="font-display text-[clamp(3rem,6vw,5.2rem)] font-light leading-[1.05] mb-6"
+              style="color: #fff0f5"
+            >
+              Unleash Your<br /><em class="italic text-rose">Boldest</em> Self
+            </h1>
+            <p
+              class="text-[0.95rem] font-light leading-[1.85] mb-8 max-w-md mx-auto md:mx-0"
+              style="color: rgba(249, 212, 228, 0.72)"
+            >
+              Every strand tells a story. Our master stylists create looks as
+              unique as you are — fearless, refined, unforgettable.
+            </p>
+            <div class="flex flex-wrap gap-3 justify-center md:justify-start">
+              <button
+                onclick="openBooking()"
+                class="px-7 py-3.5 rounded-full text-[0.74rem] font-semibold tracking-[0.12em] uppercase text-white hover:-translate-y-0.5 transition-transform cursor-none"
+                style="
+                  background: linear-gradient(135deg, #f2a7c3, #e87eaa);
+                  box-shadow: 0 8px 28px rgba(232, 126, 170, 0.4);
+                "
+              >
+                Reserve Your Spot
+              </button>
+              <a
+                href="#about"
+                class="px-7 py-3.5 rounded-full text-[0.74rem] font-semibold tracking-[0.12em] uppercase hover:-translate-y-0.5 transition-transform"
+                style="
+                  border: 1.5px solid rgba(249, 212, 228, 0.4);
+                  color: #f9d4e4;
+                "
+                >Our Story</a
+              >
+            </div>
+          </div>
+          <div
+            class="relative flex-shrink-0 w-[260px] md:w-[360px] xl:w-[400px]"
+          >
+            <div
+              class="img-zoom w-full aspect-[3/4] rounded-[10rem_10rem_5rem_5rem]"
+              style="box-shadow: 0 16px 48px rgba(232, 126, 170, 0.2)"
+            >
+              <img
+                src="https://images.unsplash.com/photo-1560066984-138dadb4c035?w=600&q=80&auto=format"
+                alt="Bold hair colour"
+                class="w-full h-full object-cover rounded-[10rem_10rem_5rem_5rem]"
+              />
+            </div>
+            <div
+              class="absolute bottom-5 -left-5 rounded-2xl px-4 py-3 flex items-center gap-2.5 text-[0.74rem] font-medium"
+              style="
+                background: #1a0a10;
+                border: 1px solid rgba(242, 167, 195, 0.2);
+                color: #f9d4e4;
+              "
+            >
+              <span
+                class="w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0"
+              ></span>
+              Open 7 days a week
+            </div>
+            <div
+              class="absolute top-6 -right-4 rounded-2xl px-4 py-3 text-center text-white shadow-rose-md"
+              style="background: linear-gradient(135deg, #f2a7c3, #c8748a)"
+            >
+              <strong
+                class="font-display text-3xl font-semibold block leading-none"
+                >12+</strong
+              >
+              <span class="text-[0.62rem] tracking-[0.1em] uppercase opacity-90"
+                >Years Expert</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATE 3 -->
+      <div
+        id="hs3"
+        class="hero-state absolute inset-0 opacity-0"
+        style="
+          background: linear-gradient(
+            120deg,
+            #fdf4e8 0%,
+            #f7e8d4 50%,
+            #f2d4b8 100%
+          );
+        "
+      >
+        <div class="blob3 absolute inset-0"></div>
+        <div
+          class="relative z-[3] flex flex-col-reverse md:flex-row items-center justify-between gap-10 md:gap-16 min-h-screen px-6 md:px-16 xl:px-24 pt-24 pb-16 md:pt-0 md:pb-0"
+        >
+          <div class="flex-1 max-w-xl text-center md:text-left">
+            <div
+              class="flex items-center justify-center md:justify-start gap-3 mb-5"
+            >
+              <span class="w-9 h-px bg-gold"></span>
+              <span
+                class="text-[0.68rem] font-semibold tracking-[0.28em] uppercase text-gold"
+                >Golden Hour Collection</span
+              >
+            </div>
+            <h1
+              class="font-display text-[clamp(3rem,6vw,5.2rem)] font-light leading-[1.05] text-[#2a1a08] mb-6"
+            >
+              Radiant Hair,<br /><em class="italic text-gold">Radiant</em> You
+            </h1>
+            <p
+              class="text-[0.95rem] font-light leading-[1.85] text-[#5a3e20]/80 mb-8 max-w-md mx-auto md:mx-0"
+            >
+              Sun-kissed balayage, honey highlights, and golden tones that glow
+              all season long. Natural beauty elevated.
+            </p>
+            <div class="flex flex-wrap gap-3 justify-center md:justify-start">
+              <button
+                onclick="openBooking()"
+                class="px-7 py-3.5 rounded-full text-[0.74rem] font-semibold tracking-[0.12em] uppercase text-white hover:-translate-y-0.5 transition-transform cursor-none"
+                style="
+                  background: linear-gradient(135deg, #c9a96e, #b8883e);
+                  box-shadow: 0 8px 28px rgba(201, 169, 110, 0.4);
+                "
+              >
+                Get Glowing
+              </button>
+              <a
+                href="#services"
+                class="px-7 py-3.5 rounded-full text-[0.74rem] font-semibold tracking-[0.12em] uppercase text-gold border border-gold hover:-translate-y-0.5 transition-transform"
+                >View Looks</a
+              >
+            </div>
+          </div>
+          <div
+            class="relative flex-shrink-0 w-[260px] md:w-[360px] xl:w-[400px]"
+          >
+            <div
+              class="img-zoom w-full aspect-[3/4] rounded-[10rem_10rem_5rem_5rem] shadow-gold-md"
+            >
+              <img
+                src="https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=600&q=80&auto=format"
+                alt="Golden balayage"
+                class="w-full h-full object-cover rounded-[10rem_10rem_5rem_5rem]"
+              />
+            </div>
+            <div
+              class="absolute bottom-5 -left-5 bg-white rounded-2xl px-4 py-3 flex items-center gap-2.5 shadow-rose-sm text-[0.74rem] font-medium text-deep"
+            >
+              <span
+                class="w-2 h-2 rounded-full flex-shrink-0"
+                style="background: #c9a96e"
+              ></span>
+              New season looks available
+            </div>
+            <div
+              class="absolute top-6 -right-4 rounded-2xl px-4 py-3 text-center text-white shadow-gold-md"
+              style="background: linear-gradient(135deg, #c9a96e, #b8883e)"
+            >
+              <strong
+                class="font-display text-3xl font-semibold block leading-none"
+                >98%</strong
+              >
+              <span class="text-[0.62rem] tracking-[0.1em] uppercase opacity-90"
+                >Client Love</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="absolute bottom-8 left-1/2 -translate-x-1/2 z-[3] flex flex-col items-center gap-2"
+      >
+        <div
+          class="scroll-mouse relative w-[22px] h-9 border border-rose/60 rounded-xl"
+        ></div>
+        <span class="text-[0.6rem] tracking-[0.22em] uppercase text-mauve/60"
+          >Scroll</span
+        >
+      </div>
+    </section>
+
+    <!-- ═══════════ SERVICES ═══════════ -->
+    <section
+      id="services"
+      class="bg-white px-6 md:px-16 xl:px-24 py-24 md:py-32"
+    >
+      <div class="flex items-center gap-3 mb-3 reveal">
+        <span class="w-7 h-px bg-rose"></span
+        ><span
+          class="text-[0.68rem] font-semibold tracking-[0.26em] uppercase text-mauve"
+          >Our Craft</span
+        >
+      </div>
+      <h2
+        class="reveal delay-100 font-display text-[clamp(2.2rem,4.5vw,3.8rem)] font-light text-deep leading-[1.1] mb-4"
+      >
+        Services Designed<br />to <em class="italic text-mauve">Dazzle</em>
+      </h2>
+      <p
+        class="reveal delay-200 text-[0.92rem] font-light leading-[1.85] text-wine/75 max-w-lg mb-14"
+      >
+        From protective styles to colour transformations, each service is a
+        bespoke experience tailored to your unique beauty.
+      </p>
+      <div class="flex flex-wrap gap-5">
+        <div
+          class="reveal flex-1 min-w-[240px] rounded-3xl overflow-hidden relative group transition-transform duration-500 hover:-translate-y-3 hover:shadow-rose-lg cursor-none"
+          onclick="openBooking()"
+        >
+          <div class="img-zoom aspect-[3/4]">
+            <img
+              src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=600&q=80&auto=format"
+              alt="Silk Blowout"
+              class="w-full h-full object-cover"
+            />
+          </div>
+          <div
+            class="absolute inset-x-0 bottom-0 pt-16 pb-6 px-6"
+            style="
+              background: linear-gradient(
+                0deg,
+                rgba(26, 10, 16, 0.9) 0%,
+                transparent 100%
+              );
+            "
+          >
+            <p
+              class="text-[0.62rem] font-semibold tracking-[0.22em] uppercase text-rose mb-1"
+            >
+              Signature
+            </p>
+            <h3 class="font-display text-2xl font-normal text-white mb-1">
+              Silk Blowout
+            </h3>
+            <p class="text-[0.78rem] font-light text-blush/75">
+              From $85 · 60 mins
+            </p>
+          </div>
+        </div>
+        <div
+          class="reveal delay-100 flex-1 min-w-[240px] rounded-3xl overflow-hidden relative group transition-transform duration-500 hover:-translate-y-3 hover:shadow-rose-lg cursor-none"
+          onclick="openBooking()"
+        >
+          <div class="img-zoom aspect-[3/4]">
+            <img
+              src="https://images.unsplash.com/photo-1560066984-138dadb4c035?w=600&q=80&auto=format"
+              alt="Bespoke Colour"
+              class="w-full h-full object-cover"
+            />
+          </div>
+          <div
+            class="absolute inset-x-0 bottom-0 pt-16 pb-6 px-6"
+            style="
+              background: linear-gradient(
+                0deg,
+                rgba(26, 10, 16, 0.9) 0%,
+                transparent 100%
+              );
+            "
+          >
+            <p
+              class="text-[0.62rem] font-semibold tracking-[0.22em] uppercase text-rose mb-1"
+            >
+              Colour
+            </p>
+            <h3 class="font-display text-2xl font-normal text-white mb-1">
+              Bespoke Colour
+            </h3>
+            <p class="text-[0.78rem] font-light text-blush/75">
+              From $140 · 90 mins
+            </p>
+          </div>
+        </div>
+        <div
+          class="reveal delay-200 flex-1 min-w-[240px] rounded-3xl overflow-hidden relative group transition-transform duration-500 hover:-translate-y-3 hover:shadow-rose-lg cursor-none"
+          onclick="openBooking()"
+        >
+          <div class="img-zoom aspect-[3/4]">
+            <img
+              src="https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=600&q=80&auto=format"
+              alt="Balayage"
+              class="w-full h-full object-cover"
+            />
+          </div>
+          <div
+            class="absolute inset-x-0 bottom-0 pt-16 pb-6 px-6"
+            style="
+              background: linear-gradient(
+                0deg,
+                rgba(26, 10, 16, 0.9) 0%,
+                transparent 100%
+              );
+            "
+          >
+            <p
+              class="text-[0.62rem] font-semibold tracking-[0.22em] uppercase text-rose mb-1"
+            >
+              Trending
+            </p>
+            <h3 class="font-display text-2xl font-normal text-white mb-1">
+              Balayage Glow
+            </h3>
+            <p class="text-[0.78rem] font-light text-blush/75">
+              From $180 · 2 hrs
+            </p>
+          </div>
+        </div>
+        <div
+          class="reveal delay-300 flex-1 min-w-[240px] rounded-3xl overflow-hidden relative group transition-transform duration-500 hover:-translate-y-3 hover:shadow-rose-lg cursor-none"
+          onclick="openBooking()"
+        >
+          <div class="img-zoom aspect-[3/4]">
+            <img
+              src="https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?w=600&q=80&auto=format"
+              alt="Luxe Braids"
+              class="w-full h-full object-cover"
+            />
+          </div>
+          <div
+            class="absolute inset-x-0 bottom-0 pt-16 pb-6 px-6"
+            style="
+              background: linear-gradient(
+                0deg,
+                rgba(26, 10, 16, 0.9) 0%,
+                transparent 100%
+              );
+            "
+          >
+            <p
+              class="text-[0.62rem] font-semibold tracking-[0.22em] uppercase text-rose mb-1"
+            >
+              Protective
+            </p>
+            <h3 class="font-display text-2xl font-normal text-white mb-1">
+              Luxe Braids
+            </h3>
+            <p class="text-[0.78rem] font-light text-blush/75">
+              From $120 · 3 hrs
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════ ABOUT ═══════════ -->
+    <section
+      id="about"
+      class="flex flex-col md:flex-row items-center gap-14 md:gap-20 xl:gap-28 px-6 md:px-16 xl:px-24 py-24 md:py-32"
+      style="background: linear-gradient(135deg, #fff0f6 0%, #fdf6f9 100%)"
+    >
+      <div
+        class="reveal relative flex-shrink-0 w-full max-w-[420px] md:w-[400px] xl:w-[460px] h-[440px] md:h-[500px]"
+      >
+        <img
+          src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=600&q=80&auto=format"
+          alt="Our stylist"
+          class="absolute left-0 top-0 w-[68%] aspect-[3/4] object-cover rounded-[9rem_9rem_4rem_4rem] shadow-rose-lg"
+        />
+        <img
+          src="https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=400&q=80&auto=format"
+          alt="Styling detail"
+          class="absolute right-0 bottom-0 w-[48%] aspect-[3/4] object-cover rounded-[6rem_6rem_3rem_3rem] shadow-rose-md border-4 border-white"
+        />
+        <div
+          class="absolute top-1/2 -translate-y-1/2 right-[-1rem] md:right-[-1.5rem] rounded-2xl px-4 py-4 text-center text-white shadow-rose-md z-10"
+          style="background: linear-gradient(135deg, #f2a7c3, #c8748a)"
+        >
+          <strong
+            class="font-display text-[2.2rem] font-semibold block leading-none"
+            >12+</strong
+          >
+          <span
+            class="text-[0.6rem] tracking-[0.12em] uppercase opacity-90 block"
+            >Years of<br />Excellence</span
+          >
+        </div>
+      </div>
+      <div class="flex-1">
+        <div class="flex items-center gap-3 mb-3 reveal">
+          <span class="w-7 h-px bg-rose"></span
+          ><span
+            class="text-[0.68rem] font-semibold tracking-[0.26em] uppercase text-mauve"
+            >Our Story</span
+          >
+        </div>
+        <h2
+          class="reveal delay-100 font-display text-[clamp(2.2rem,4vw,3.6rem)] font-light text-deep leading-[1.1] mb-5"
+        >
+          Beauty Born from<br /><em class="italic text-mauve">Passion</em>
+        </h2>
+        <p
+          class="reveal delay-200 text-[0.92rem] font-light leading-[1.85] text-wine/75 mb-4 max-w-lg"
+        >
+          LuxeLocks was born from a simple belief — every woman deserves to feel
+          stunning every single day. Our team of master stylists combines
+          artistry with the finest professional-grade products.
+        </p>
+        <p
+          class="reveal delay-200 text-[0.92rem] font-light leading-[1.85] text-wine/75 mb-10 max-w-lg"
+        >
+          We've been Lagos's most-loved hair studio for over a decade, serving
+          clients who want more than a haircut — they want an experience.
+        </p>
+        <div class="flex flex-wrap gap-5">
+          <div
+            class="reveal delay-100 flex items-start gap-3 flex-1 min-w-[140px]"
+          >
+            <div
+              class="w-11 h-11 rounded-xl flex items-center justify-center text-lg flex-shrink-0"
+              style="background: linear-gradient(135deg, #fde8f5, #f9d4e4)"
+            >
+              🌸
+            </div>
+            <div>
+              <p class="text-[0.82rem] font-semibold text-deep mb-0.5">
+                Premium Products
+              </p>
+              <p class="text-[0.74rem] font-light text-wine/65 leading-relaxed">
+                Only the finest imported brands
+              </p>
+            </div>
+          </div>
+          <div
+            class="reveal delay-200 flex items-start gap-3 flex-1 min-w-[140px]"
+          >
+            <div
+              class="w-11 h-11 rounded-xl flex items-center justify-center text-lg flex-shrink-0"
+              style="background: linear-gradient(135deg, #fde8f5, #f9d4e4)"
+            >
+              ✨
+            </div>
+            <div>
+              <p class="text-[0.82rem] font-semibold text-deep mb-0.5">
+                Certified Stylists
+              </p>
+              <p class="text-[0.74rem] font-light text-wine/65 leading-relaxed">
+                International trained masters
+              </p>
+            </div>
+          </div>
+          <div
+            class="reveal delay-300 flex items-start gap-3 flex-1 min-w-[140px]"
+          >
+            <div
+              class="w-11 h-11 rounded-xl flex items-center justify-center text-lg flex-shrink-0"
+              style="background: linear-gradient(135deg, #fde8f5, #f9d4e4)"
+            >
+              💆
+            </div>
+            <div>
+              <p class="text-[0.82rem] font-semibold text-deep mb-0.5">
+                Luxe Experience
+              </p>
+              <p class="text-[0.74rem] font-light text-wine/65 leading-relaxed">
+                Complimentary scalp massage
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════ CONTACT / EMAILJS ═══════════ -->
+    <section
+      id="contact"
+      class="relative overflow-hidden px-6 md:px-16 xl:px-24 py-24 md:py-32 bg-deep"
+    >
+      <div class="blob2 absolute inset-0 pointer-events-none"></div>
+      <div
+        class="absolute -top-32 -right-32 w-[500px] h-[500px] rounded-full opacity-[0.04]"
+        style="background: radial-gradient(circle, #f2a7c3, transparent)"
+      ></div>
+      <div
+        class="relative z-10 flex flex-col md:flex-row gap-14 md:gap-20 xl:gap-28 items-start"
+      >
+        <!-- Info -->
+        <div class="flex-1">
+          <div class="flex items-center gap-3 mb-3 reveal">
+            <span class="w-7 h-px bg-rose"></span
+            ><span
+              class="text-[0.68rem] font-semibold tracking-[0.26em] uppercase text-rose"
+              >Get in Touch</span
+            >
+          </div>
+          <h2
+            class="reveal delay-100 font-display text-[clamp(2.2rem,4vw,3.6rem)] font-light leading-[1.1] mb-5"
+            style="color: #fff0f5"
+          >
+            Send Us a<br /><em class="italic text-rose">Message</em>
+          </h2>
+          <p
+            class="reveal delay-200 text-[0.92rem] font-light leading-[1.85] mb-10 max-w-sm"
+            style="color: rgba(249, 212, 228, 0.65)"
+          >
+            Have questions or want to discuss your hair goals? We'd love to hear
+            from you.
+          </p>
+          <div class="space-y-4">
+            <div
+              class="reveal delay-100 flex items-center gap-4 text-[0.85rem] font-light"
+              style="color: rgba(249, 212, 228, 0.78)"
+            >
+              <div
+                class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-sm"
+                style="border: 1px solid rgba(242, 167, 195, 0.25)"
+              >
+                📍
+              </div>
+              14 Glam Street, Victoria Island, Lagos
+            </div>
+            <div
+              class="reveal delay-200 flex items-center gap-4 text-[0.85rem] font-light"
+              style="color: rgba(249, 212, 228, 0.78)"
+            >
+              <div
+                class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-sm"
+                style="border: 1px solid rgba(242, 167, 195, 0.25)"
+              >
+                📞
+              </div>
+              +234 801 234 5678
+            </div>
+            <div
+              class="reveal delay-300 flex items-center gap-4 text-[0.85rem] font-light"
+              style="color: rgba(249, 212, 228, 0.78)"
+            >
+              <div
+                class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-sm"
+                style="border: 1px solid rgba(242, 167, 195, 0.25)"
+              >
+                ✉️
+              </div>
+              hello@luxelocks.com
+            </div>
+            <div
+              class="reveal delay-400 flex items-center gap-4 text-[0.85rem] font-light"
+              style="color: rgba(249, 212, 228, 0.78)"
+            >
+              <div
+                class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-sm"
+                style="border: 1px solid rgba(242, 167, 195, 0.25)"
+              >
+                🕐
+              </div>
+              Mon–Sat 9am–7pm · Sun 10am–5pm
+            </div>
+            <!-- WhatsApp CTA -->
+            <div
+              class="reveal delay-400 mt-6 pt-6"
+              style="border-top: 1px solid rgba(242, 167, 195, 0.1)"
+            >
+              <a
+                href="https://wa.me/2348012345678"
+                target="_blank"
+                class="inline-flex items-center gap-3 px-5 py-3 rounded-full text-[0.76rem] font-semibold tracking-[0.1em] uppercase transition-transform hover:-translate-y-0.5"
+                style="
+                  background: rgba(37, 211, 102, 0.12);
+                  border: 1px solid rgba(37, 211, 102, 0.3);
+                  color: #4ade80;
+                "
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="#4ade80">
+                  <path
+                    d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413z"
+                  />
+                </svg>
+                Chat on WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- EmailJS Form -->
+        <div class="reveal delay-100 flex-1 w-full">
+          <div
+            class="rounded-[1.8rem] p-7 md:p-10"
+            style="
+              background: rgba(255, 255, 255, 0.04);
+              border: 1px solid rgba(242, 167, 195, 0.12);
+              backdrop-filter: blur(12px);
+            "
+          >
+            <h3
+              class="font-display text-[1.6rem] font-light mb-1"
+              style="color: #fff0f5"
+            >
+              Drop Us a Message
+            </h3>
+            <p
+              class="text-[0.76rem] font-light mb-7"
+              style="color: rgba(249, 212, 228, 0.45)"
+            >
+              We reply within a few hours
+            </p>
+
+            <div class="flex gap-4 mb-4 flex-col sm:flex-row">
+              <div class="flex-1">
+                <label
+                  class="block text-[0.68rem] font-semibold tracking-[0.14em] uppercase mb-1.5"
+                  style="color: rgba(249, 212, 228, 0.55)"
+                  >Your Name *</label
+                >
+                <input
+                  id="contact-name"
+                  type="text"
+                  placeholder="Adaeze"
+                  class="w-full px-4 py-3 rounded-xl text-[0.85rem] font-light"
+                  style="
+                    background: rgba(255, 255, 255, 0.06);
+                    border: 1px solid rgba(242, 167, 195, 0.15);
+                    color: rgba(249, 212, 228, 0.9);
+                  "
+                  onfocus="this.style.borderColor = 'rgba(242,167,195,0.5)'"
+                  onblur="this.style.borderColor = 'rgba(242,167,195,0.15)'"
+                />
+              </div>
+              <div class="flex-1">
+                <label
+                  class="block text-[0.68rem] font-semibold tracking-[0.14em] uppercase mb-1.5"
+                  style="color: rgba(249, 212, 228, 0.55)"
+                  >Phone</label
+                >
+                <input
+                  id="contact-phone"
+                  type="tel"
+                  placeholder="+234 800 000 0000"
+                  class="w-full px-4 py-3 rounded-xl text-[0.85rem] font-light"
+                  style="
+                    background: rgba(255, 255, 255, 0.06);
+                    border: 1px solid rgba(242, 167, 195, 0.15);
+                    color: rgba(249, 212, 228, 0.9);
+                  "
+                  onfocus="this.style.borderColor = 'rgba(242,167,195,0.5)'"
+                  onblur="this.style.borderColor = 'rgba(242,167,195,0.15)'"
+                />
+              </div>
+            </div>
+            <div class="mb-4">
+              <label
+                class="block text-[0.68rem] font-semibold tracking-[0.14em] uppercase mb-1.5"
+                style="color: rgba(249, 212, 228, 0.55)"
+                >Email *</label
+              >
+              <input
+                id="contact-email"
+                type="email"
+                placeholder="hello@email.com"
+                class="w-full px-4 py-3 rounded-xl text-[0.85rem] font-light"
+                style="
+                  background: rgba(255, 255, 255, 0.06);
+                  border: 1px solid rgba(242, 167, 195, 0.15);
+                  color: rgba(249, 212, 228, 0.9);
+                "
+                onfocus="this.style.borderColor = 'rgba(242,167,195,0.5)'"
+                onblur="this.style.borderColor = 'rgba(242,167,195,0.15)'"
+              />
+            </div>
+            <div class="mb-4">
+              <label
+                class="block text-[0.68rem] font-semibold tracking-[0.14em] uppercase mb-1.5"
+                style="color: rgba(249, 212, 228, 0.55)"
+                >Subject</label
+              >
+              <select
+                id="contact-subject"
+                class="w-full px-4 py-3 rounded-xl text-[0.85rem] font-light"
+                style="
+                  background: rgba(255, 255, 255, 0.06);
+                  border: 1px solid rgba(242, 167, 195, 0.15);
+                  color: rgba(249, 212, 228, 0.9);
+                "
+                onfocus="this.style.borderColor = 'rgba(242,167,195,0.5)'"
+                onblur="this.style.borderColor = 'rgba(242,167,195,0.15)'"
+              >
+                <option value="">Select a topic…</option>
+                <option>Booking Enquiry</option>
+                <option>Pricing & Services</option>
+                <option>Hair Consultation</option>
+                <option>Group Booking</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="mb-6">
+              <label
+                class="block text-[0.68rem] font-semibold tracking-[0.14em] uppercase mb-1.5"
+                style="color: rgba(249, 212, 228, 0.55)"
+                >Message *</label
+              >
+              <textarea
+                id="contact-message"
+                rows="4"
+                placeholder="Tell us how we can help…"
+                class="w-full px-4 py-3 rounded-xl text-[0.85rem] font-light resize-none"
+                style="
+                  background: rgba(255, 255, 255, 0.06);
+                  border: 1px solid rgba(242, 167, 195, 0.15);
+                  color: rgba(249, 212, 228, 0.9);
+                "
+                onfocus="this.style.borderColor = 'rgba(242,167,195,0.5)'"
+                onblur="this.style.borderColor = 'rgba(242,167,195,0.15)'"
+              ></textarea>
+            </div>
+            <button
+              id="send-btn"
+              onclick="sendEmail()"
+              class="w-full py-3.5 rounded-xl text-[0.78rem] font-semibold tracking-[0.16em] uppercase text-white transition-all duration-200 hover:-translate-y-0.5 cursor-none flex items-center justify-center gap-2"
+              style="
+                background: linear-gradient(135deg, #f2a7c3, #c8748a);
+                box-shadow: 0 8px 28px rgba(200, 116, 138, 0.35);
+              "
+            >
+              <span id="send-label">Send Message ✦</span>
+              <svg
+                id="send-spinner"
+                class="hidden w-4 h-4 animate-spin"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="white"
+                stroke-width="2"
+              >
+                <circle cx="12" cy="12" r="10" stroke-opacity="0.25" />
+                <path d="M12 2a10 10 0 0110 10" stroke-opacity="0.9" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER-->
+    <footer
+      class="flex flex-col sm:flex-row items-center justify-between gap-4 px-6 md:px-16 py-6 flex-wrap"
+      style="background: #0e0509"
+    >
+      <div
+        class="flex items-center gap-2.5 font-display text-xl font-semibold tracking-widest"
+        style="color: rgba(249, 212, 228, 0.65)"
+      >
+        <div
+          class="w-7 h-7 rounded-full flex items-center justify-center"
+          style="background: linear-gradient(135deg, #f2a7c3, #c8748a)"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M12 2C8 2 5 5 5 9c0 3 1.5 5.5 4 7l1 5h4l1-5c2.5-1.5 4-4 4-7 0-4-3-7-7-7z"
+              fill="white"
+            />
+          </svg>
+        </div>
+        Luxe<span class="text-rose">Locks</span>
+      </div>
+      <p
+        class="text-[0.72rem] font-light"
+        style="color: rgba(249, 212, 228, 0.28)"
+      >
+        © 2025 LuxeLocks Studio. All rights reserved.
+      </p>
+      <div class="flex gap-3">
+        <a
+          href="#"
+          class="w-8 h-8 rounded-lg flex items-center justify-center text-[0.78rem] font-medium transition-all hover:border-rose hover:text-rose"
+          style="
+            border: 1px solid rgba(242, 167, 195, 0.18);
+            color: rgba(249, 212, 228, 0.4);
+          "
+          >ig</a
+        >
+        <a
+          href="#"
+          class="w-8 h-8 rounded-lg flex items-center justify-center text-[0.78rem] font-medium transition-all hover:border-rose hover:text-rose"
+          style="
+            border: 1px solid rgba(242, 167, 195, 0.18);
+            color: rgba(249, 212, 228, 0.4);
+          "
+          >tw</a
+        >
+        <a
+          href="https://wa.me/2348026588119"
+          target="_blank"
+          class="w-8 h-8 rounded-lg flex items-center justify-center text-[0.78rem] font-medium transition-all"
+          style="
+            border: 1px solid rgba(37, 211, 102, 0.3);
+            color: rgba(74, 222, 128, 0.7);
+          "
+          >wa</a
+        >
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
